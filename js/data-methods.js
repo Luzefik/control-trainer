@@ -16,11 +16,11 @@ $$\dot x=Ax+Bu,\qquad y=Cx+Du;\qquad A:n\times n,\ B:n\times m,\ C:p\times n,\ D
 4. $C=[1\ 0\ \dots\ 0]$, $D=0$.
 
 ### Кілька тіл (як у домашньому завданні лекції 2)
-Для $m_1\ddot x_1+c(x_1-x_2)=F$, … беріть стан $[x_1,x_2,x_3,\dot x_1,\dot x_2,\dot x_3]$: верхня половина $A$ — $[0\ |\ I]$, нижня — коефіцієнти, поділені на маси. Порядок = 2 × кількість тіл = 6.
+Для $m_1\ddot x_1+c(x_1-x_2)=F$, … беріть стан $[x_1,x_2,x_3,\dot x_1,\dot x_2,\dot x_3]$: верхня половина $A$ — $[0\ |\ I]$, нижня — коефіцієнти, поділені на маси. Порядок $=2\times$ кількість тіл $=6$.
 
 ### Змінні стану → ПФ
 $$G(s)=C(sI-A)^{-1}B+D=\frac{C\,\mathrm{adj}(sI-A)\,B}{\det(sI-A)}+D.$$
-Для 2×2: $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$.
+Для $2\times2$: $\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1}=\dfrac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$.
 
 **Перевірки:** полюси ПФ = власні числа $A$; степінь знаменника = порядок $n$; послідовне з'єднання — добуток ПФ.
 
