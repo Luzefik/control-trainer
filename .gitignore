@@ -1,0 +1,5 @@
+# Слайди лекцій — матеріал викладача: лише локально
+lectures/
+js/data-lectures.js
+__pycache__/
+.DS_Store
