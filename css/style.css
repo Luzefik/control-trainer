@@ -2,10 +2,10 @@
    VOICE everyday study tool, shared by a course
    IDEA the exam paper itself: printed question sheets with a teacher's red-ink key in the margin
    PICTURE the topic shelf: one card per course topic with dots for verified questions; in "Мої помилки" a personal bar chart of mistakes per topic
-   COLOUR white paper, ultramarine ballpoint (#2236d6) leading, teacher red (#d7263d) for keys and mistakes, ink #12131a
+   COLOUR white paper, deep teal (#0b4f4a band, #0f766e accent) leading, burnt amber (#c2410c) for keys and mistakes, ink #14201f
    TYPE Unbounded for titles + IBM Plex Sans text + JetBrains Mono code
-   LAYOUT ultramarine band with title, stats and tabs; below, each tab is one working surface; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f1c);--paper:light-dark(#ffffff,#161a2e);--soft:light-dark(#f2f3f9,#1c2138);--ink:light-dark(#12131a,#eceefa);--mute:light-dark(#5a5f73,#a3a8c3);--line:light-dark(#d9dbe6,#2c3252);--blue:light-dark(#2236d6,#8f9cff);--blueInk:light-dark(#ffffff,#0d0f1c);--band:light-dark(#2236d6,#18206b);--red:light-dark(#d7263d,#ff7487);--redSoft:light-dark(#fdecee,#3a1720);--ok:light-dark(#137a43,#5ed69a);--okSoft:light-dark(#e4f5ec,#123222)}
+   LAYOUT teal band with title, stats and tabs; below, each tab is one working surface; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0b1514);--paper:light-dark(#ffffff,#12201f);--soft:light-dark(#f0f4f2,#182a28);--ink:light-dark(#14201f,#e6f2ef);--mute:light-dark(#566461,#9fb7b2);--line:light-dark(#d6dfdc,#24403c);--blue:light-dark(#0f766e,#4fd1c5);--blueInk:light-dark(#ffffff,#0b1514);--band:light-dark(#0b4f4a,#0a3a36);--red:light-dark(#c2410c,#fb923c);--redSoft:light-dark(#fff1e6,#3a2112);--ok:light-dark(#15803d,#5ed69a);--okSoft:light-dark(#e6f5ea,#12301f)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -16,15 +16,15 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system
 header.top{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
 .toprow{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
 h1{font:700 clamp(30px,4.4vw,48px)/1.05 Unbounded,"IBM Plex Sans",sans-serif;letter-spacing:-.02em;margin:0}
-.sub{margin:10px 0 0;color:#dfe3ff;max-width:56ch}
+.sub{margin:10px 0 0;color:#cdebe6;max-width:56ch}
 .stats{display:flex;flex-wrap:wrap;gap:8px 28px}
 .stat b{display:block;font:700 30px/1 Unbounded,sans-serif;font-variant-numeric:tabular-nums}
-.stat span{font-size:13px;color:#dfe3ff}
+.stat span{font-size:13px;color:#cdebe6}
 nav.tabs{display:flex;gap:4px;margin-top:24px;overflow-x:auto;scrollbar-width:none}
-nav.tabs a{color:#e8ebff;text-decoration:none;padding:11px 15px;border-radius:10px 10px 0 0;white-space:nowrap;font-weight:500}
+nav.tabs a{color:#dff3ef;text-decoration:none;padding:11px 15px;border-radius:10px 10px 0 0;white-space:nowrap;font-weight:500}
 nav.tabs a:hover{background:rgba(255,255,255,.12)}
 nav.tabs a[aria-current]{background:var(--bg);color:var(--ink)}
-.who{font-size:13px;color:#dfe3ff;margin-top:12px}
+.who{font-size:13px;color:#cdebe6;margin-top:12px}
 main{padding-block:28px 64px}
 section[data-view]{display:none}
 section[data-view].on{display:block}
@@ -78,7 +78,7 @@ details.key[open] summary::before{content:"▾ "}
 .toc{position:sticky;top:12px;display:grid;gap:2px}
 .toc a{color:var(--ink);text-decoration:none;padding:7px 10px;border-radius:8px;font-size:15px}
 .toc a:hover{background:var(--soft)}
-.ed{position:fixed;inset:0;background:rgba(10,12,30,.45);z-index:20;display:flex;justify-content:flex-end}
+.ed{position:fixed;inset:0;background:rgba(6,20,18,.45);z-index:20;display:flex;justify-content:flex-end}
 .ed form{background:var(--bg);width:min(760px,100%);height:100%;overflow:auto;padding:22px max(20px,env(safe-area-inset-right,0px)) 30px 22px;display:grid;gap:12px;align-content:start}
 .ed label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .ed .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
@@ -183,7 +183,7 @@ table.grid td.gl{background:var(--redSoft);color:var(--red)}
 .slide img.eq{padding:6px;max-width:min(100%,760px)}
 .slide .pics{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
 .slide .pics img{max-height:320px;width:auto;cursor:zoom-in}
-.zoom{position:fixed;inset:0;background:rgba(10,12,30,.8);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.zoom{position:fixed;inset:0;background:rgba(6,20,18,.8);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 .zoom img{max-width:100%;max-height:100%;background:#fff}
 mark{background:color-mix(in srgb,var(--blue) 25%,transparent);color:inherit;border-radius:2px}
 .sbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
