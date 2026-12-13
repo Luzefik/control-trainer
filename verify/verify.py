@@ -141,6 +141,34 @@ for it in data:
         ok(close(s, c['s']) and abs(vend) < 1e-9, it, f"bang s={s} v={vend}")
     elif t == 'dims':
         pass
+    elif t == 'pso':
+        x0, v0, p, g = (np.array(c[k_], float) for k_ in ('x0', 'v0', 'p', 'g'))
+        r1, r2 = np.array(c['r1'], float), np.array(c['r2'], float)
+        v = c['w'] * v0 + c['c1'] * r1 * (p - x0) + c['c2'] * r2 * (g - x0)
+        x = np.clip(x0 + v, c['lo'], c['hi'])
+        f = lambda z: float(np.sum(np.asarray(z, float) ** 2))
+        pn = x if f(x) < f(p) else p
+        gn = pn if f(pn) < f(g) else g
+        ok(np.allclose(v, c['v']) and np.allclose(x, c['x']), it, f"pso v/x {v} {x} vs {c['v']} {c['x']}")
+        ok(np.allclose(pn, c['pNew']) and np.allclose(gn, c['gNew']), it, f"pso p/g {pn} {gn}")
+        ok(f(p) <= f(x0) + 1e-12 and f(g) <= f(p) + 1e-12, it, "pso: p/g не найкращі")
+    elif t == 'nnforward':
+        xs = np.array(c['st'], float)
+        h = np.maximum(0, np.array(c['W1'], float) @ xs + np.array(c['b1'], float))
+        Fann = float(np.array(c['W2'], float) @ h + c['b2'])
+        F = float(np.clip(Fann, -c['Fm'], c['Fm']))
+        n_par = c['nin'] * c['nhid'] + c['nhid'] + c['nhid'] * 1 + 1
+        ok(close(Fann, c['Fann']) and close(F, c['F']) and n_par == c['npar'], it, f"nn {Fann} {F} {n_par}")
+    elif t == 'fof':
+        def fof(cand):
+            fin = np.array(cand['fin'], float)
+            Pg = 0.0 if np.all(np.abs(fin) <= 0.005 + 1e-12) else 1e10 * math.sqrt(float(fin @ fin))
+            Px = 0.0 if cand['mx'] <= c['xmax'] else 1e4 * (cand['mx'] - c['xmax'])
+            return Pg + Px + cand['Cr']
+        fA, fB = fof(c['A']), fof(c['B'])
+        ok(close(fA, c['fA'], 1e-6) and close(fB, c['fB'], 1e-6), it, f"fof {fA} {fB} vs {c['fA']} {c['fB']}")
+        exp = 'A' if fA < fB else ('B' if fB < fA else None)
+        ok(exp == c['better'], it, f"fof better {exp} vs {c['better']}")
     else:
         fails.append((it['id'], it['seed'], 'невідомий тип ' + t))
 

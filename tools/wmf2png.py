@@ -11,7 +11,9 @@ SYMBOL.update({'\xb6': '∂', '\xa3': '≤', '\xb3': '≥', '\xb9': '≠', '\xbb
                '\xe9': '⎡', '\xea': '⎢', '\xeb': '⎣', '\xf9': '⎤', '\xfa': '⎥', '\xfb': '⎦', '\xec': '⎧', '\xed': '⎨',
                '\xee': '⎩', '\xfc': '⎫', '\xfd': '⎬', '\xfe': '⎭', '\xef': '⎪', '-': '−', '\xa2': '′', '\xa4': '/',
                '\xb1': '±', '\xbc': '…', '\xd6': '√', '\xa7': '♣', '\xde': '⇒', '\xdb': '⇔', '\xb0': '°', '\xc0': 'ℵ',
-               '\xe1': '⟨', '\xf1': '⟩', '\xbe': '—', '\xb5': '∝', '\xba': '≡', '\xc4': '⊗', '\xbd': '|', '\xaf': '↓', '\xad': '↑'})
+               '\xe1': '⟨', '\xf1': '⟩', '\xbe': '—', '\xb5': '∝', '\xba': '≡', '\xc4': '⊗', '\xbd': '|', '\xaf': '↓', '\xad': '↑',
+               '\xc2': 'ℝ', '\xd9': '∧', '\xda': '∨', '\xc7': '∩', '\xc8': '∪', '\xcc': '⊂', '\xc9': '⊃', '\xcf': '∉',
+               '\xd0': '∠', '\xdc': '⇐', '\xc3': '℘', '\xd8': '¬'})
 FONTS = {
     (False, False): '/System/Library/Fonts/Supplemental/Times New Roman.ttf',
     (True, False): '/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf',
@@ -125,7 +127,8 @@ def render(path, out, scale=3.0):
             except Exception:
                 f = ImageFont.load_default()
             anchor = 'ls' if (align & 24) == 24 else 'la'
-            dr.text((X(x), Y(y)), txt, font=f, fill='black', anchor=anchor)
+            dy = int(px * 0.12) if txt == '\u02d9' else 0  # крапку похідної трохи вище, щоб не ховалась у високих літерах (ϑ)
+            dr.text((X(x), Y(y) - dy), txt, font=f, fill='black', anchor=anchor)
     img.save(out)
 
 

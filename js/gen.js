@@ -756,6 +756,133 @@ $$\\dot x=\\begin{bmatrix}0&1\\\\0&0\\end{bmatrix}x+\\begin{bmatrix}0\\\\ 1/${m}
     }
   };
 
+  // 22. PSO: одна ітерація для однієї частинки (лекція 14)
+  G.pso = {
+    title: 'Оптимайзер PSO: одна ітерація частинки', lecture: 14, method: 'm-neuro',
+    make(R) {
+      const lo = -5, hi = 5;
+      const w = R.pick([0.5, 0.6, 0.7, 0.8]);
+      const c1 = R.pick([1, 1.5, 2]), c2 = R.pick([1, 1.5, 2]);
+      const iv = () => R.int(-4, 4);
+      const x0 = [iv(), iv()];
+      const v0 = [R.int(-2, 2), R.int(-2, 2)];
+      // p — найкраще положення частинки (не гірше за x0), g — найкраще в рої
+      const fx = x => round(x[0] * x[0] + x[1] * x[1], 6);
+      let p, g;
+      do { p = [R.int(-3, 3), R.int(-3, 3)]; } while (fx(p) > fx(x0));
+      do { g = [R.int(-2, 2), R.int(-2, 2)]; } while (fx(g) > fx(p));
+      const rv = () => R.pick([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8]);
+      const r1 = [rv(), rv()], r2 = [rv(), rv()];
+      const v = [0, 1].map(i => round(w * v0[i] + c1 * r1[i] * (p[i] - x0[i]) + c2 * r2[i] * (g[i] - x0[i]), 6));
+      const xr = [0, 1].map(i => round(x0[i] + v[i], 6));
+      const x = xr.map(t => Math.min(hi, Math.max(lo, t)));
+      const clipped = xr.some((t, i) => t !== x[i]);
+      const fnew = fx(x), fp = fx(p), fg = fx(g);
+      if (fnew === fp || fnew === fg) return G.pso.make(R);   // уникаємо нічиїх: відповідь має бути однозначною
+      const pNew = fnew < fp ? x : p;
+      const gNew = fx(pNew) < fg ? pNew : g;
+      const vec = a => `(${a.map(t => k(t)).join(';\\ ')})`;
+      const prompt = `Оптимайзер PSO мінімізує $f(\\mathbf x)=x_1^2+x_2^2$ на домені $[${lo};${hi}]\\times[${lo};${hi}]$ ($D=2$). Для однієї частинки на ітерації $j-1$ відомо:
+$\\mathbf x_{j-1}=${vec(x0)}$, $\\mathbf v_{j-1}=${vec(v0)}$, особистий найкращий $\\mathbf p=${vec(p)}$, глобальний найкращий $\\mathbf g=${vec(g)}$.
+Параметри: $w=${k(w)}$, $c_1=${k(c1)}$, $c_2=${k(c2)}$; згенеровані випадкові вектори $\\mathbf r_1=${vec(r1)}$, $\\mathbf r_2=${vec(r2)}$.
+**А.** Обчисліть нову швидкість $\\mathbf v_j$ і положення $\\mathbf x_j$.
+**Б.** Оновіть $\\mathbf p$ і $\\mathbf g$.`;
+      const pk = t => (t < 0 ? `(${k(t)})` : k(t));
+      const comp = i => `$v_{${i + 1}}=${k(w)}\\cdot${pk(v0[i])}+${k(c1)}\\cdot${k(r1[i])}\\cdot(${k(p[i])}-${pk(x0[i])})+${k(c2)}\\cdot${k(r2[i])}\\cdot(${k(g[i])}-${pk(x0[i])})=${k(v[i])}$`;
+      const steps = [
+        `Формули руху (лекція 14, сл. 32): $\\mathbf v_j=w\\circ\\mathbf v_{j-1}+c_1\\mathbf r_1\\circ(\\mathbf p_{j-1}-\\mathbf x_{j-1})+c_2\\mathbf r_2\\circ(\\mathbf g_{j-1}-\\mathbf x_{j-1})$, $\\mathbf x_j=\\mathbf x_{j-1}+\\mathbf v_j$; $\\circ$ — покомпонентний добуток.`,
+        comp(0), comp(1),
+        `$\\mathbf x_j=\\mathbf x_{j-1}+\\mathbf v_j=${vec(xr)}$.` + (clipped ? ` Частинка вийшла за домен → примусово повертаємо на межу: $\\mathbf x_j=${vec(x)}$.` : ' Частинка в межах домену.'),
+        `$f(\\mathbf x_j)=${k(fnew)}$, $f(\\mathbf p)=${k(fp)}$ → ` + (fnew < fp ? `$f(\\mathbf x_j)<f(\\mathbf p)$, тому $\\mathbf p=${vec(pNew)}$.` : `покращення немає, $\\mathbf p$ лишається $${vec(p)}$.`),
+        `$f(\\mathbf p)=${k(fx(pNew))}$, $f(\\mathbf g)=${k(fg)}$ → ` + (fx(pNew) < fg ? `$\\mathbf g=${vec(gNew)}$.` : `$\\mathbf g$ не змінюється: $${vec(g)}$.`)
+      ];
+      return {prompt, steps, answer: `$\\mathbf v_j=${vec(v)}$, $\\mathbf x_j=${vec(x)}$, $\\mathbf p=${vec(pNew)}$, $\\mathbf g=${vec(gNew)}$`,
+        check: {type: 'pso', w, c1, c2, x0, v0, p, g, r1, r2, lo, hi, v, x, pNew, gNew}};
+    }
+  };
+
+  // 23. Прямий прохід нейрорегулятора з насиченням (лекція 14)
+  G.nnforward = {
+    title: 'Нейрорегулятор: прямий прохід і насичення керування', lecture: 14, method: 'm-neuro',
+    make(R) {
+      const nh = R.pick([2, 3]);
+      const st = [R.pick([-2, -1, 1, 2]) / 10, R.pick([-3, -2, -1, 1, 2, 3]) / 10];  // [ϑ, ϑ̇]
+      const W1 = Array.from({length: nh}, () => [R.int(-5, 5), R.int(-5, 5)]);
+      const b1 = Array.from({length: nh}, () => R.pick([-0.5, -0.2, 0, 0.1, 0.2, 0.5]));
+      const W2 = Array.from({length: nh}, () => R.int(-6, 6) || 2);
+      const b2 = R.pick([-0.5, 0, 0.5]);
+      const Fm = R.pick([2, 2.5, 3]);
+      const z = W1.map((r, i) => round(r[0] * st[0] + r[1] * st[1] + b1[i], 6));
+      const h = z.map(t => Math.max(0, t));
+      const Fann = round(W2.reduce((s, wv, i) => s + wv * h[i], 0) + b2, 6);
+      const F = Math.min(Fm, Math.max(-Fm, Fann));
+      const nin = R.pick([4, 4, 6]), nhid = R.pick([5, 8, 10]);
+      const npar = nin * nhid + nhid + nhid + 1;
+      const pk = t => (t < 0 ? `(${k(t)})` : k(t));
+      const prompt = `Нейрорегулятор формує зусилля на візок $F$ за станом $\\mathbf x=(\\vartheta;\\ \\dot\\vartheta)=(${k(st[0])};\\ ${k(st[1])})$. Мережа 2–${nh}–1: прихований шар з функцією активації ReLU $\\sigma(z)=\\max(0,z)$ (для розрахунку вручну), вихідний — лінійний; далі насичення $F\\in[-${k(Fm)};\\ ${k(Fm)}]$ Н.
+$$W^{(1)}=${mat(W1)},\\quad B^{(1)}=${mat(b1.map(t => [t]))},\\quad W^{(2)}=${mat([W2])},\\quad b^{(2)}=${k(b2)}.$$
+**А.** Обчисліть $F_{ANN}$ і керування $F$, що піде на привід.
+**Б.** Скільки параметрів (ваг і біасів) має мережа ${nin}–${nhid}–1? Які з них підбирає оптимайзер?`;
+      const steps = [
+        `Прихований шар: $\\mathbf z=W^{(1)}\\mathbf x+B^{(1)}$: ` + z.map((t, i) => `$z_${i + 1}=${pk(W1[i][0])}\\cdot${pk(st[0])}+${pk(W1[i][1])}\\cdot${pk(st[1])}+${pk(b1[i])}=${k(t)}$`).join('; ') + '.',
+        `ReLU: $\\mathbf h=(${h.map(t => k(t)).join(';\\ ')})$ (від'ємні → 0).`,
+        `Вихід: $F_{ANN}=W^{(2)}\\mathbf h+b^{(2)}=${k(Fann)}$.`,
+        `Насичення (як у лекції 14: $F=F_{ANN}$, якщо $|F_{ANN}|\\le F_{\\max}$, інакше $\\pm F_{\\max}$): $F=${k(F)}$ Н` + (F !== Fann ? ' — спрацювало обмеження.' : '.'),
+        `Параметри мережі ${nin}–${nhid}–1: $W^{(1)}$ має $${nhid}\\times${nin}=${nin * nhid}$, $B^{(1)}$ — ${nhid}, $W^{(2)}$ — ${nhid}, $b^{(2)}$ — 1; разом **${npar}**. Усі ваги й біаси $(W,B)$ — аргументи цільової функції $f_{OF}(W,B)$, їх підбирає оптимайзер (напр., PSO): $D=${npar}$.`
+      ];
+      return {prompt, steps, answer: `$F_{ANN}=${k(Fann)}$, $F=${k(F)}$ Н; параметрів ${npar}`, check: {type: 'nnforward', st, W1, b1, W2, b2, Fm, Fann, F, nin, nhid, npar}};
+    }
+  };
+
+  // 24. Цільова функція навчання нейрорегулятора (лекція 14, сл. 23)
+  G.fof = {
+    title: 'Цільова функція навчання нейрорегулятора', lecture: 14, method: 'm-neuro',
+    make(R) {
+      const xmax = R.pick([1, 0.7]);
+      const D = 0.005;
+      const triples = [[3, 4], [6, 8], [5, 12], [8, 6]];
+      const cand = () => {
+        const good = R.bool();
+        let fin;
+        if (good) fin = [R.pick([-4, -2, 0, 1, 3]), R.pick([-3, -1, 0, 2, 4]), R.pick([-2, 0, 1, 3]), R.pick([-1, 0, 2, 4])].map(t => t / 1000);
+        else { const [a, b] = R.pick(triples); const sc = R.pick([1, 10]); fin = [a * sc / 1000, 0, -b * sc / 1000, 0]; if (R.bool()) fin = [fin[2], 0, fin[0], 0]; }
+        const mx = R.pick([xmax - 0.1, xmax - 0.2, xmax + 0.1, xmax + 0.3, xmax + 0.05]);
+        const Cr = R.pick([0.8, 1.25, 1.5, 2.4, 3.1]);
+        return {fin: fin.map(t => round(t, 6)), mx: round(mx, 6), Cr};
+      };
+      const A = cand(), B = cand();
+      const ev = c => {
+        const inside = c.fin.every(t => Math.abs(t) <= D + 1e-12);
+        const Pg = inside ? 0 : round(1e10 * Math.sqrt(c.fin.reduce((s, t) => s + t * t, 0)), 3);
+        const Px = c.mx <= xmax ? 0 : round(1e4 * (c.mx - xmax), 6);
+        return {inside, Pg, Px, f: round(Pg + Px + c.Cr, 6)};
+      };
+      const eA = ev(A), eB = ev(B);
+      const sci = x => x === 0 ? '0' : (x >= 1e5 ? (() => { const e = Math.floor(Math.log10(x)); const m = round(x / 10 ** e, 4); return (m === 1 ? '' : k(m) + '\\cdot') + '10^{' + e + '}'; })() : k(x));
+      const row = (n, c) => `| ${n} | $${k(c.fin[0])}$ | $${k(c.fin[1])}$ | $${k(c.fin[2])}$ | $${k(c.fin[3])}$ | $${k(c.mx)}$ | $${k(c.Cr)}$ |`;
+      const prompt = `Нейрорегулятор переводить маятник на візку у верхнє положення. Цільова функція (лекція 14, сл. 22): $f_{OF}(W,B)=P_{goal}+P_x+Cr\\to\\min$, де
+$P_x=0$, якщо $\\max|x(t)|\\le x_{\\max}$, інакше $P_x=10^4(\\max|x(t)|-x_{\\max})$, $x_{\\max}=${k(xmax)}$ м;
+$P_{goal}=0$, якщо всі $|\\vartheta(T)|,|\\dot\\vartheta(T)|,|x(T)|,|\\dot x(T)|\\le\\Delta=0{,}005$, інакше $P_{goal}=10^{10}\\sqrt{\\vartheta(T)^2+\\dot\\vartheta(T)^2+x(T)^2+\\dot x(T)^2}$.
+Симуляція двох наборів ваг дала:
+
+| Набір | $\\vartheta(T)$ | $\\dot\\vartheta(T)$ | $x(T)$ | $\\dot x(T)$ | $\\max\\lvert x(t)\\rvert$ | $Cr$ |
+|---|---|---|---|---|---|---|
+${row('A', A)}
+${row('B', B)}
+
+**А.** Обчисліть $f_{OF}$ для кожного набору. **Б.** Який набір кращий і чому?`;
+      const expl = (n, c, e) => `**${n}:** ` + (e.inside ? `усі кінцеві відхилення $\\le0{,}005$ → $P_{goal}=0$` : `є відхилення $>0{,}005$ → $P_{goal}=10^{10}\\sqrt{${c.fin.filter(t => t).map(t => '(' + k(t) + ')^2').join('+')}}=${sci(e.Pg)}$`) +
+        `; ` + (e.Px ? `$\\max|x|=${k(c.mx)}>${k(xmax)}$ → $P_x=10^4\\cdot${k(round(c.mx - xmax, 6))}=${k(e.Px)}$` : `$\\max|x|=${k(c.mx)}\\le${k(xmax)}$ → $P_x=0$`) + `; $f_{OF}=${sci(e.Pg)}+${k(e.Px)}+${k(c.Cr)}${e.Pg ? '\\approx ' + sci(e.Pg) : '=' + k(e.f)}$.`;
+      const fs = e => e.Pg ? '\\approx ' + sci(e.Pg) : '=' + k(e.f);
+      const better = eA.f < eB.f ? 'A' : (eB.f < eA.f ? 'B' : null);
+      const steps = [expl('A', A, eA), expl('B', B, eB),
+        better ? `Кращий набір **${better}** — менше $f_{OF}$. Штрафи на порядки більші за $Cr$, тому спершу оптимайзер «вчиться» виконувати крайові умови й обмеження, і лише потім зменшує $Cr$ (потужність).`
+               : `Значення однакові — набори рівноцінні за цим критерієм.`];
+      return {prompt, steps, answer: `$f_{OF}(A)${fs(eA)}$, $f_{OF}(B)${fs(eB)}$; кращий — ${better || 'обидва однакові'}`,
+        check: {type: 'fof', xmax, A, B, fA: eA.f, fB: eB.f, better}};
+    }
+  };
+
   // 21. Розміри матриць і порядок
   G.dims = {
     title: 'Порядок системи, розміри матриць A, B, C, D', lecture: 2, method: 'm-models',

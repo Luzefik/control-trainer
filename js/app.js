@@ -17,7 +17,6 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const FULL = !!window.LECTURES;                    // слайди є лише в локальній версії
 const LECT = window.LECTURES || (window.LECTURES_META || []).map(l => ({ ...l, slides: [] }));
 const LN = {}; LECT.forEach(l => LN[l.n] = l.title);
-LN[14] = LN[14] || 'ШНМ як регулятор, PSO, DE (лекції поки немає в тренажері)';
 const lname = n => `Лекція ${n}. ${LN[n] || ''}`;
 const GENS = GEN.list;
 const GBY = Object.fromEntries(GENS.map(g => [g.id, g]));
@@ -82,7 +81,6 @@ function vHome(el) {
   <div class="shelf">${lecNums.map(n => { const c = perLec(n); const has = LECT.some(l => l.n === n);
     return `<a class="tc${has ? '' : ' none'}" href="#lectures/${n}"><small>Лекція ${n}</small><b>${esc(LN[n] || '')}</b>
       <small>${c.t} тестів · ${c.g} задач · ${c.m} методів</small></a>`; }).join('')}
-    <div class="tc none"><small>Лекція 14</small><b>${esc(LN[14])}</b><small>Файлу лекції поки немає</small></div>
   </div>
   <p class="lead">Позначення в задачах узгоджено з лекціями. Там, де слайд відрізняється від класичних підручників (таблиці Ціглера–Нікольса, дискретний ПІД, нотація матриці Гурвіца), у методі є примітка «розбіжність».</p>`;
   clearInterval(cdTimer);
@@ -252,8 +250,7 @@ function vLectures(el, args) {
   <p class="lead">${FULL ? 'Текст кожного слайда, усі формули (відновлено з об\'єктів Microsoft Equation) і рисунки. Пошук — по всіх лекціях.' : 'План кожної лекції і пов\'язані з нею тести, задачі, методи й питання.'}</p>
   <div class="sbar"${FULL ? '' : ' hidden'}><input id="ls" class="grow" type="search" placeholder="Пошук по слайдах, напр. «Гурвіц», «Брайсон», «RRT»" value="${esc(q)}">
     <label class="pill"><input type="checkbox" id="lf"> лише слайди з формулами</label></div>
-  <div class="two"><nav class="toc">${LECT.map(x => `<a href="#lectures/${x.n}"${x === l ? ' style="background:var(--soft);font-weight:600"' : ''}>${x.n}. ${esc(x.title)}</a>`).join('')}
-    <a style="color:var(--mute)">14. ${esc(LN[14])}</a></nav>
+  <div class="two"><nav class="toc">${LECT.map(x => `<a href="#lectures/${x.n}"${x === l ? ' style="background:var(--soft);font-weight:600"' : ''}>${x.n}. ${esc(x.title)}</a>`).join('')}</nav>
   <div id="lmain"></div></div>`;
   const M = $('#lmain');
   if (q) {
