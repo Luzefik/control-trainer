@@ -806,7 +806,7 @@ $\\mathbf x_{j-1}=${vec(x0)}$, $\\mathbf v_{j-1}=${vec(v0)}$, особистий
     title: 'Нейрорегулятор: прямий прохід і насичення керування', lecture: 14, method: 'm-neuro',
     make(R) {
       const nh = R.pick([2, 3]);
-      const st = [R.pick([-2, -1, 1, 2]) / 10, R.pick([-3, -2, -1, 1, 2, 3]) / 10];  // [ϑ, ϑ̇]
+      const st = [R.pick([-2, -1, 1, 2]) / 10, R.pick([-3, -2, -1, 1, 2, 3]) / 10];  // [φ, φ̇]
       const W1 = Array.from({length: nh}, () => [R.int(-5, 5), R.int(-5, 5)]);
       const b1 = Array.from({length: nh}, () => R.pick([-0.5, -0.2, 0, 0.1, 0.2, 0.5]));
       const W2 = Array.from({length: nh}, () => R.int(-6, 6) || 2);
@@ -819,7 +819,7 @@ $\\mathbf x_{j-1}=${vec(x0)}$, $\\mathbf v_{j-1}=${vec(v0)}$, особистий
       const nin = R.pick([4, 4, 6]), nhid = R.pick([5, 8, 10]);
       const npar = nin * nhid + nhid + nhid + 1;
       const pk = t => (t < 0 ? `(${k(t)})` : k(t));
-      const prompt = `Нейрорегулятор формує зусилля на візок $F$ за станом $\\mathbf x=(\\vartheta;\\ \\dot\\vartheta)=(${k(st[0])};\\ ${k(st[1])})$. Мережа 2–${nh}–1: прихований шар з функцією активації ReLU $\\sigma(z)=\\max(0,z)$ (для розрахунку вручну), вихідний — лінійний; далі насичення $F\\in[-${k(Fm)};\\ ${k(Fm)}]$ Н.
+      const prompt = `Нейрорегулятор формує зусилля на візок $F$ за станом $\\mathbf x=(\\varphi;\\ \\dot\\varphi)=(${k(st[0])};\\ ${k(st[1])})$. Мережа 2–${nh}–1: прихований шар з функцією активації ReLU $\\sigma(z)=\\max(0,z)$ (для розрахунку вручну), вихідний — лінійний; далі насичення $F\\in[-${k(Fm)};\\ ${k(Fm)}]$ Н.
 $$W^{(1)}=${mat(W1)},\\quad B^{(1)}=${mat(b1.map(t => [t]))},\\quad W^{(2)}=${mat([W2])},\\quad b^{(2)}=${k(b2)}.$$
 **А.** Обчисліть $F_{ANN}$ і керування $F$, що піде на привід.
 **Б.** Скільки параметрів (ваг і біасів) має мережа ${nin}–${nhid}–1? Які з них підбирає оптимайзер?`;
@@ -862,10 +862,10 @@ $$W^{(1)}=${mat(W1)},\\quad B^{(1)}=${mat(b1.map(t => [t]))},\\quad W^{(2)}=${ma
       const row = (n, c) => `| ${n} | $${k(c.fin[0])}$ | $${k(c.fin[1])}$ | $${k(c.fin[2])}$ | $${k(c.fin[3])}$ | $${k(c.mx)}$ | $${k(c.Cr)}$ |`;
       const prompt = `Нейрорегулятор переводить маятник на візку у верхнє положення. Цільова функція (лекція 14, сл. 22): $f_{OF}(W,B)=P_{goal}+P_x+Cr\\to\\min$, де
 $P_x=0$, якщо $\\max|x(t)|\\le x_{\\max}$, інакше $P_x=10^4(\\max|x(t)|-x_{\\max})$, $x_{\\max}=${k(xmax)}$ м;
-$P_{goal}=0$, якщо всі $|\\vartheta(T)|,|\\dot\\vartheta(T)|,|x(T)|,|\\dot x(T)|\\le\\Delta=0{,}005$, інакше $P_{goal}=10^{10}\\sqrt{\\vartheta(T)^2+\\dot\\vartheta(T)^2+x(T)^2+\\dot x(T)^2}$.
+$P_{goal}=0$, якщо всі $|\\varphi(T)|,|\\dot\\varphi(T)|,|x(T)|,|\\dot x(T)|\\le\\Delta=0{,}005$, інакше $P_{goal}=10^{10}\\sqrt{\\varphi(T)^2+\\dot\\varphi(T)^2+x(T)^2+\\dot x(T)^2}$.
 Симуляція двох наборів ваг дала:
 
-| Набір | $\\vartheta(T)$ | $\\dot\\vartheta(T)$ | $x(T)$ | $\\dot x(T)$ | $\\max\\lvert x(t)\\rvert$ | $Cr$ |
+| Набір | $\\varphi(T)$ | $\\dot\\varphi(T)$ | $x(T)$ | $\\dot x(T)$ | $\\max\\lvert x(t)\\rvert$ | $Cr$ |
 |---|---|---|---|---|---|---|
 ${row('A', A)}
 ${row('B', B)}

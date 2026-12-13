@@ -180,7 +180,14 @@ table.grid td.gl{background:var(--redSoft);color:var(--red)}
 .slide .stx p{margin:0 0 4px}
 .slide .stx p.h{font-weight:600;font-size:17px}
 .slide img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
-.slide img.eq{padding:6px;max-width:min(100%,760px)}
+.slide img.eq{padding:6px;max-width:min(100%,760px);display:block;margin:4px 0}
+.slide .eqs{display:grid;gap:2px;overflow-x:auto}
+.slide .eqx .katex-display{margin:.35em 0;text-align:left}
+.slide .eqx .katex-display>.katex{text-align:left}
+.slide details.orig summary{font-size:13px;color:var(--mute);cursor:pointer}
+.tslides>summary{font-weight:600;cursor:pointer}
+.tslides .list{margin-top:12px}
+.tslides .slide{box-shadow:none}
 .slide .pics{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
 .slide .pics img{max-height:320px;width:auto;cursor:zoom-in}
 .zoom{position:fixed;inset:0;background:rgba(6,20,18,.8);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
@@ -198,3 +205,4 @@ mark{background:color-mix(in srgb,var(--blue) 25%,transparent);color:inherit;bor
 @media print{header.top,nav,.bar,.acts,.selfmark,button{display:none!important}.sheet{box-shadow:none;break-inside:avoid}}
 a.tc{text-decoration:none}
 nav.tabs a{flex:none}
+.sheet p.small{font-size:13px;color:var(--mute);margin:10px 0 0}

@@ -4,6 +4,7 @@
 import zipfile, re, sys, os, glob, json, io, html
 sys.path.insert(0, os.path.dirname(__file__))
 from wmf2png import render
+from mtef2tex import ole_to_tex
 from PIL import Image
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '../../lectures/pptx')
@@ -60,30 +61,37 @@ for f in sorted(glob.glob(SRC + '/*.pptx'), key=lambda p: int(re.search(r'_(\d+)
         x = z.read(s).decode('utf8')
         rm = rels_of(z, s)
         hidden = 'show="0"' in x[:300]
-        # формули
-        eqs = []
+        # формули: LaTeX з об'єкта Equation 3.0 + PNG оригіналу (запасний варіант і звірка)
+        eqs, visio = [], []
         for m in re.finditer(r'<p:oleObj.*?</p:oleObj>', x, re.S):
-            e = re.search(r'r:embed="([^"]+)"', m.group(0)) or re.search(r'r:id="([^"]+)"', m.group(0))
-            if not e: continue
-            t = rm.get(e.group(1), '')
-            if not t.lower().endswith(('.wmf', '.emf')):
-                # шукаємо прев'ю в mc:Fallback
-                e2 = re.findall(r'r:embed="([^"]+)"', m.group(0))
-                t = next((rm[i] for i in e2 if rm.get(i, '').lower().endswith(('.wmf', '.emf'))), '')
-                if not t: continue
-            tmp = f'{d}/_t.wmf'; open(tmp, 'wb').write(z.read('ppt/' + t.replace('../', '')))
+            ob = m.group(0)
+            prev = [rm[i] for i in re.findall(r'r:embed="([^"]+)"', ob) if rm.get(i, '').lower().endswith(('.wmf', '.emf'))]
+            if not prev: continue          # mc:Choice без прев'ю — та сама формула є в mc:Fallback
+            rid = re.search(r'r:id="([^"]+)"', ob)
+            if 'Equation' not in (re.search(r'progId="([^"]*)"', ob) or [None, ''])[1]:
+                visio.append(prev[0]); continue
+            img = f's{k:02d}_e{len(eqs)}.png'
             try:
+                tmp = f'{d}/_t.wmf'; open(tmp, 'wb').write(z.read('ppt/' + prev[0].replace('../', '')))
                 tp = f'{d}/_e.png'; render(tmp, tp)
-                eqs.append(Image.open(tp).convert('RGB'))
+                save_img(Image.open(tp), f'{d}/{img}', 1100)
             except Exception as ex:
-                print('formula fail', n, k, ex)
+                print('formula img fail', n, k, ex); img = None
+            tex = None
+            try:
+                tex, unk = ole_to_tex(z.read('ppt/' + rm[rid.group(1)].replace('../', '')))
+                if unk or '⟦' in tex or not tex: print('formula tex partial', n, k, unk); tex = None
+            except Exception as ex:
+                print('formula tex fail', n, k, ex)
+            if tex or img: eqs.append({'t': tex, 'i': img})
         # картинки (не формули)
         pics = []
         xp = re.sub(r'<p:oleObj.*?</p:oleObj>', '', x, flags=re.S)
+        targets = []
         for m in re.finditer(r'<p:pic>.*?</p:pic>', xp, re.S):
             e = re.search(r'r:embed="([^"]+)"', m.group(0))
-            if not e: continue
-            t = rm.get(e.group(1), '')
+            if e: targets.append(rm.get(e.group(1), ''))
+        for t in targets + visio:
             path = 'ppt/' + t.replace('../', '')
             ext = t.lower().rsplit('.', 1)[-1]
             try:
@@ -106,16 +114,8 @@ for f in sorted(glob.glob(SRC + '/*.pptx'), key=lambda p: int(re.search(r'_(\d+)
                 pics.append(out)
             except Exception as ex:
                 print('pic fail', n, k, t, ex)
-        eqf = None
-        if eqs:
-            W = max(i.width for i in eqs); H = sum(i.height + 12 for i in eqs)
-            c = Image.new('RGB', (W, H), 'white'); y = 0
-            for i in eqs: c.paste(i, (0, y)); y += i.height + 12
-            eqf = f's{k:02d}_eq.png'
-            # формули рендеряться великими — зменшуємо до ширини ≤ 1100
-            save_img(c, f'{d}/{eqf}', 1100)
         paras = para_text(x)
-        slides.append({'n': k, 'text': paras, 'eq': eqf, 'pics': pics, 'neq': len(eqs)})
+        slides.append({'n': k, 'text': paras, 'eqs': eqs, 'pics': pics, 'neq': len(eqs)})
     for junk in ('_t.wmf', '_e.png'):
         if os.path.exists(f'{d}/{junk}'): os.remove(f'{d}/{junk}')
     # назва: найдовший рядок великими літерами на слайдах 1–3
@@ -136,7 +136,7 @@ for f in sorted(glob.glob(SRC + '/*.pptx'), key=lambda p: int(re.search(r'_(\d+)
         if s['text'] and s['text'][0].startswith('План'):
             plan = [t for t in s['text'][1:] if not t.isdigit()]; break
     lectures.append({'n': n, 'title': title, 'plan': plan, 'file': os.path.basename(f), 'slides': slides})
-    print(n, len(slides), 'slides', sum(s['neq'] for s in slides), 'formulas', sum(len(s['pics']) for s in slides), 'pics', '|', title)
+    print(n, len(slides), 'slides', sum(s['neq'] for s in slides), 'formulas', sum(1 for s in slides for e in s['eqs'] if e['t']), 'tex', sum(len(s['pics']) for s in slides), 'pics', '|', title)
 
 meta = [{'n': l['n'], 'title': l['title'], 'plan': l['plan'], 'file': l['file'], 'nslides': len(l['slides'])} for l in lectures]
 with open(os.path.join(ROOT, 'js/lectures-meta.js'), 'w') as fo:

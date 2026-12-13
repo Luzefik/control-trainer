@@ -3,8 +3,8 @@ import struct, sys
 from PIL import Image, ImageDraw, ImageFont
 
 SYMBOL = {c: u for c, u in zip(
-    "abgdezhqiklmnxoprstufcywjvGDQLXPSUFYWJVe",
-    "αβγδεζηθικλμνξοπρστυφχψωϑϖΓΔΘΛΞΠΣΥΦΨΩϑςε")}
+    "abgdezhqiklmnxoprstufcywjvGDQLXPSUFYWJVe",  # j = ϕ, J = ϑ (як у шрифті Symbol)
+    "αβγδεζηθικλμνξοπρστυφχψωϕϖΓΔΘΛΞΠΣΥΦΨΩϑςε")}
 SYMBOL.update({'\xb6': '∂', '\xa3': '≤', '\xb3': '≥', '\xb9': '≠', '\xbb': '≈', '\xa5': '∞', '\xd7': '·', '\xb4': '×',
                '\xae': '→', '\xac': '←', '\xc5': '⊕', '\xc6': '∅', '\xce': '∈', '\xd1': '∇', '\xe5': '∑', '\xf2': '∫',
                '\xf3': '⌠', '\xf5': '⌡', '\xe6': '⎛', '\xe7': '⎜', '\xe8': '⎝', '\xf6': '⎞', '\xf7': '⎟', '\xf8': '⎠',

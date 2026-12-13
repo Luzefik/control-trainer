@@ -198,8 +198,21 @@ function theoryCard(q, opts = {}) {
   d.innerHTML = `<div class="qhead"><h3>${opts.num ? opts.num + '. ' : ''}${esc(q.title)}</h3><span class="w">${opts.exam ? 'до 10 балів' : ''}</span></div>
     <div class="tags">${q.lec.map(n => `<a class="tag me" href="#lectures/${n}">Лекція ${n}</a>`).join('')}</div>
     <div class="ans"><textarea rows="5" placeholder="Напишіть план відповіді (тези), потім звірте з конспектом">${esc(S.theory[q.id] || '')}</textarea></div>
-    <details class="key"><summary>Опорний конспект відповіді</summary><div class="keybody md">${md(q.plan)}</div></details>`;
+    <details class="key"><summary>Опорний конспект відповіді</summary><div class="keybody md">${md(q.plan)}</div></details>
+    ${opts.exam || !q.slides ? '' : FULL
+      ? `<details class="tslides"${opts.open ? ' open' : ''}><summary>Слайди лекції до питання (${q.slides.map(([n, a, b]) => `Л${n}, сл. ${a}–${b}`).join('; ')})</summary><div class="list"></div></details>`
+      : `<p class="small">Слайди до питання: ${q.slides.map(([n, a, b]) => `лекція ${n}, слайди ${a}–${b}`).join('; ')}.</p>`}`;
   const ta = $('textarea', d); ta.oninput = () => { S.theory[q.id] = ta.value; save(); };
+  const ts = $('.tslides', d);
+  if (ts) {
+    const fill = () => { if (ts.dataset.done) return; ts.dataset.done = 1;
+      $('.list', ts).innerHTML = q.slides.map(([n, a, b]) => { const l = LECT.find(x => x.n === n); return l ? l.slides
+        .filter(s => s.n >= a && s.n <= b && (s.text.some(t => !/^\d{1,2}$/.test(t)) || s.pics.length || (s.eqs || []).length))
+        .map(s => slideHTML(l, s)).join('') : ''; }).join(''); };
+    if (ts.open) fill(); ts.addEventListener('toggle', () => ts.open && fill());
+    ts.onclick = e => { const im = e.target.closest('.pics img'); if (!im) return;
+      const z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = `<img src="${im.src}" alt="">`; z.onclick = () => z.remove(); document.body.append(z); };
+  }
   return d;
 }
 function vTheory(el, args) {
@@ -208,7 +221,7 @@ function vTheory(el, args) {
   <div class="note md" style="margin-bottom:18px">${md(THEORY_TIP)}</div>
   <div class="bar"><button class="pri" id="thr">Випадкове питання</button><button id="tha">Показати всі</button></div>
   <div class="list" id="thl"></div>`;
-  const show = list => { const L = $('#thl'); L.innerHTML = ''; list.forEach((q, i) => L.append(theoryCard(q, { num: i + 1 }))); };
+  const show = list => { const L = $('#thl'); L.innerHTML = ''; list.forEach((q, i) => L.append(theoryCard(q, { num: list.length > 1 ? i + 1 : 0, open: list.length === 1 }))); };
   const one = args[0] && THEORY.find(q => q.id === args[0]);
   show(one ? [one] : THEORY);
   $('#thr').onclick = () => { const q = THEORY[rint(0, THEORY.length - 1)]; setHash('theory/' + q.id); show([q]); };
@@ -232,6 +245,14 @@ function vMethods(el, args) {
 
 // ---------- ЛЕКЦІЇ ----------
 const LIMG = n => `lectures/L${String(n).padStart(2, '0')}/`;
+const origImg = (l, s, e) => `<img class="eq" loading="lazy" onload="this.style.width=Math.round(this.naturalWidth/2.3)+'px'" src="${LIMG(l.n) + e.i}" alt="Формула слайда ${s.n}">`;
+function eqHTML(l, s, e) {
+  if (e.t && window.katex) {
+    try { return `<div class="eqx">${katex.renderToString((/\\begin\{/.test(e.t) ? '\\def\\arraystretch{1.35}' : '') + e.t, { displayMode: true, throwOnError: true, strict: false })}</div>`; }
+    catch (err) { console.warn('KaTeX', l.n, s.n, err.message); }
+  }
+  return e.i ? origImg(l, s, e) : '';
+}
 function slideHTML(l, s, hl) {
   const mark = t => { let h = esc(t); if (hl) { const re = new RegExp('(' + hl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'); h = h.replace(re, '<mark>$1</mark>'); } return h; };
   const text = s.text.filter((t, i) => !(i > 0 && /^\d{1,2}$/.test(t)));
@@ -239,7 +260,8 @@ function slideHTML(l, s, hl) {
   return `<article class="sheet slide" id="L${l.n}s${s.n}"><div class="qhead"><span class="sn">Лекція ${l.n} · слайд ${s.n}</span>
     <span>${hw ? '<span class="tag dr">домашнє завдання</span> ' : ''}${s.neq ? `<span class="tag">${s.neq} ${plural(s.neq, 'формула', 'формули', 'формул')}</span>` : ''}</span></div>
     <div class="stx">${text.map((t, i) => `<p${i === 0 ? ' class="h"' : ''}>${mark(t)}</p>`).join('')}</div>
-    ${s.eq ? `<img class="eq" loading="lazy" onload="this.style.width=Math.round(this.naturalWidth/2.3)+'px'" src="${LIMG(l.n) + s.eq}" alt="Формули слайда ${s.n}">` : ''}
+    ${(s.eqs || []).length ? `<div class="eqs">${s.eqs.map(e => eqHTML(l, s, e)).join('')}</div>
+      ${s.eqs.some(e => e.t && e.i) ? `<details class="orig"><summary>Оригінал формул (картинка зі слайда)</summary>${s.eqs.filter(e => e.i).map(e => origImg(l, s, e)).join('')}</details>` : ''}` : ''}
     ${s.pics.length ? `<div class="pics">${s.pics.map(p => `<img loading="lazy" src="${LIMG(l.n) + p}" alt="Рисунок слайда ${s.n}">`).join('')}</div>` : ''}
   </article>`;
 }
@@ -273,7 +295,7 @@ function vLectures(el, args) {
     if (args[1]) { const t = document.getElementById(`L${l.n}s${args[1]}`); t && t.scrollIntoView(); }
   }
   const lf = $('#lf');
-  lf.onchange = () => $$('#lmain .slide').forEach(a => { a.hidden = lf.checked && !$('img.eq', a); });
+  lf.onchange = () => $$('#lmain .slide').forEach(a => { a.hidden = lf.checked && !$('.eqs', a); });
   let tm; $('#ls').oninput = e => { clearTimeout(tm); tm = setTimeout(() => {
     const v = e.target.value.trim(); setHash(v ? 'lectures/search/' + encodeURIComponent(v) : 'lectures/' + (l ? l.n : LECT[0].n));
     vLectures(el, v ? ['search', v] : [String(l ? l.n : LECT[0].n)]); const i = $('#ls'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); };
