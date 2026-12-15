@@ -71,13 +71,13 @@ function vHome(el) {
   </div>
   <div class="part"><h2>Як готуватися</h2></div>
   <ol class="md">
-    <li>Перегляньте лекцію у вкладці <a href="#lectures">«Лекції»</a> і конспект методу у <a href="#methods">«Методах»</a>.</li>
+    <li>Прочитайте конспект у вкладці <a href="#lectures">«Теми»</a> і метод у <a href="#methods">«Методах»</a>.</li>
     <li>Пройдіть тести з цієї лекції — після кожної відповіді є пояснення з номером слайда.</li>
     <li>Розв'яжіть 2–3 варіанти розрахункової задачі на папері, потім відкрийте розв'язок і чесно позначте результат.</li>
     <li>Напишіть план відповіді на загальне питання і звірте з опорним конспектом.</li>
     <li>За день-два до іспиту — <a href="#exam">пробний іспит</a> на час.</li>
   </ol>
-  <div class="part"><h2>Лекції курсу</h2><span class="pill">тести · задачі · методи</span></div>
+  <div class="part"><h2>Теми курсу</h2><span class="pill">тести · задачі · методи</span></div>
   <div class="shelf">${lecNums.map(n => { const c = perLec(n); const has = LECT.some(l => l.n === n);
     return `<a class="tc${has ? '' : ' none'}" href="#lectures/${n}"><small>Лекція ${n}</small><b>${esc(LN[n] || '')}</b>
       <small>${c.t} тестів · ${c.g} задач · ${c.m} методів</small></a>`; }).join('')}
@@ -268,34 +268,60 @@ function slideHTML(l, s, hl) {
 function vLectures(el, args) {
   const q = (args[0] === 'search' ? args[1] : '') || '';
   const l = LECT.find(x => String(x.n) === args[0]) || (q ? null : LECT[0]);
-  el.innerHTML = `<h2>Лекції</h2>
-  <p class="lead">${FULL ? 'Текст кожного слайда, усі формули (відновлено з об\'єктів Microsoft Equation) і рисунки. Пошук — по всіх лекціях.' : 'План кожної лекції і пов\'язані з нею тести, задачі, методи й питання.'}</p>
-  <div class="sbar"${FULL ? '' : ' hidden'}><input id="ls" class="grow" type="search" placeholder="Пошук по слайдах, напр. «Гурвіц», «Брайсон», «RRT»" value="${esc(q)}">
-    <label class="pill"><input type="checkbox" id="lf"> лише слайди з формулами</label></div>
-  <div class="two"><nav class="toc">${LECT.map(x => `<a href="#lectures/${x.n}"${x === l ? ' style="background:var(--soft);font-weight:600"' : ''}>${x.n}. ${esc(x.title)}</a>`).join('')}</nav>
+  const secs = l ? noteSections(l.n) : [];
+  el.innerHTML = `<h2>Теми</h2>
+  <p class="lead">Докладний конспект кожної лекції: ключове, нюанси, типові помилки, приклади з числами й короткий підсумок.${FULL ? ' Слайди з формулами — наприкінці кожної теми.' : ''}</p>
+  <div class="sbar"><input id="ls" class="grow" type="search" placeholder="Пошук, напр. «Гурвіц», «Брайсон», «RRT»" value="${esc(q)}"></div>
+  <div class="two lec"><nav class="toc" aria-label="Теми">${LECT.map(x => `<a href="#lectures/${x.n}"${x === l ? ' aria-current="page"' : ''}><b>${x.n}</b> ${esc(x.title)}</a>${x === l ? `<div class="sub-toc">${secs.map((s, i) => `<button type="button" data-go="n${i + 1}">${esc(s.plain)}</button>`).join('')}</div>` : ''}`).join('')}</nav>
   <div id="lmain"></div></div>`;
   const M = $('#lmain');
+  const openSlides = () => { const d = $('#slidesbox'); if (d && !d.dataset.done) { d.dataset.done = 1; $('.list', d).innerHTML = l.slides.map(s => slideHTML(l, s)).join(''); } if (d) d.open = true; };
   if (q) {
-    const ql = q.toLowerCase(); const hits = [];
+    const ql = q.toLowerCase(); const hits = [], nh = [];
+    LECT.forEach(x => noteSections(x.n).forEach((s, i) => { if ((s.plain + ' ' + s.body).toLowerCase().includes(ql)) nh.push([x, s, i + 1]); }));
     LECT.forEach(x => x.slides.forEach(s => { if (s.text.some(t => t.toLowerCase().includes(ql))) hits.push([x, s]); }));
-    M.innerHTML = `<p class="lead">Знайдено слайдів: ${hits.length}${hits.length > 60 ? ' (показано перші 60)' : ''}</p><div class="list">${hits.slice(0, 60).map(([x, s]) => slideHTML(x, s, q)).join('')}</div>`;
+    M.innerHTML = `<div class="part" style="margin-top:0"><h2>У конспектах: ${nh.length}</h2></div>
+      <div class="nhits">${nh.map(([x, s, i]) => `<a href="#lectures/${x.n}/n${i}"><small>Тема ${x.n}. ${esc(x.title)}</small><b>${esc(s.plain)}</b></a>`).join('') || '<p class="lead">Нічого не знайдено.</p>'}</div>
+      ${FULL ? `<div class="part"><h2>У слайдах: ${hits.length}</h2></div>${hits.length > 60 ? '<p class="lead">Показано перші 60.</p>' : ''}<div class="list">${hits.slice(0, 60).map(([x, s]) => slideHTML(x, s, q)).join('')}</div>` : ''}`;
   } else if (l) {
     const meth = METHODS.filter(m => m.lec.includes(l.n)), gens = GENS.filter(g => g.lecture === l.n), th = THEORY.filter(t => t.lec.includes(l.n));
-    M.innerHTML = `<article class="sheet"><div class="qhead"><h3>Лекція ${l.n}. ${esc(l.title)}</h3><span class="w">${l.nslides || l.slides.length} слайдів</span></div>
-      ${l.plan.length ? `<div class="md"><b>План лекції</b><ol>${l.plan.map(p => '<li>' + esc(p) + '</li>').join('')}</ol></div>` : ''}
-      <div class="acts">
-        ${FULL ? `<a class="btn" href="${LECT_DIR + encodeURIComponent(l.file)}" download>Оригінал .pptx</a>` : ''}
+    const k = LECT.indexOf(l), prev = LECT[k - 1], next = LECT[k + 1];
+    M.innerHTML = `<header class="lhero"><span class="lnum">${l.n}</span><div><h3>${esc(l.title)}</h3>
+        <p>${secs.length} ${plural(secs.length, 'розділ', 'розділи', 'розділів')} · приблизно ${noteMinutes(l.n)} хв читання</p></div></header>
+      <div class="nfilter" role="group" aria-label="Що показувати"><button type="button" data-f="" aria-pressed="true">Увесь конспект</button>${NOTE_FILTERS.map(([f, t]) => `<button type="button" data-f="${f}" class="co-${f}" aria-pressed="false">${t}</button>`).join('')}</div>
+      <div class="notes md">${notesHTML(l.n, FULL)}</div>
+      <section class="lprac"><h3>Закріпити тему</h3><div class="acts">
         <a class="btn" href="#tests/${l.n}/all">Тести (${TESTS.filter(t => t.lec === l.n).length}) →</a>
-        ${meth.map(m => `<a class="btn" href="#methods/${m.id}">Метод: ${esc(m.title)}</a>`).join('')}
         ${gens.map(g => `<a class="btn" href="#tasks/${g.id}/${rint(1, 9999)}">Задача: ${esc(g.title)}</a>`).join('')}
+        ${meth.map(m => `<a class="btn" href="#methods/${m.id}">Метод: ${esc(m.title)}</a>`).join('')}
         ${th.map(t => `<a class="btn" href="#theory/${t.id}">Питання: ${esc(t.title)}</a>`).join('')}
-      </div></article>
-      ${FULL ? `<div class="list" id="slides" style="margin-top:16px">${l.slides.map(s => slideHTML(l, s)).join('')}</div>` :
-        `<div class="empty" style="margin-top:16px">Слайди лекцій — матеріал викладача, тому у відкритій версії сайту їх немає. Відкрийте лекцію в LMS курсу або локальну версію тренажера.</div>`}`;
-    if (args[1]) { const t = document.getElementById(`L${l.n}s${args[1]}`); t && t.scrollIntoView(); }
+      </div></section>
+      ${FULL ? `<details id="slidesbox"><summary>Слайди лекції (${l.slides.length})</summary>
+        <div class="sbar"><label class="pill"><input type="checkbox" id="lf"> лише слайди з формулами</label><a class="btn" href="${LECT_DIR + encodeURIComponent(l.file)}" download>Оригінал .pptx</a></div><div class="list" id="slides"></div></details>` : ''}
+      <nav class="lnav">${prev ? `<a class="btn" href="#lectures/${prev.n}">← ${prev.n}. ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="btn" href="#lectures/${next.n}">${next.n}. ${esc(next.title)} →</a>` : ''}</nav>`;
+    const sb = $('#slidesbox');
+    if (sb) sb.ontoggle = () => { if (sb.open) openSlides(); };
+    const lf = $('#lf'); if (lf) lf.onchange = () => $$('#slides .slide').forEach(a => { a.hidden = lf.checked && !$('.eqs', a); });
+    $$('.nfilter button', M).forEach(b => b.onclick = () => {
+      const f = b.dataset.f; $$('.nfilter button', M).forEach(x => x.setAttribute('aria-pressed', x === b));
+      $$('.nsec', M).forEach(s => { let any = false;
+        $$(':scope > *', s).forEach(c => { if (c.tagName === 'H3') return; c.hidden = !!f && !c.classList.contains('co-' + f); if (!c.hidden) any = true; });
+        s.hidden = !any; });
+    });
+    if (args[1]) {
+      if (/^n\d+$/.test(args[1])) { const t = document.getElementById(args[1]); t && t.scrollIntoView(); }
+      else if (sb) { openSlides(); const t = document.getElementById(`L${l.n}s${args[1]}`); t && t.scrollIntoView(); }
+    }
+    const fit = () => $$('.notes .katex', M).forEach(x => { if (!x.closest('.katex-display,.scroll') && x.getBoundingClientRect().width > x.parentElement.clientWidth) x.classList.add('kw'); });
+    fit(); document.fonts && document.fonts.ready.then(fit);
+    const tn = $('.toc', el), cur = $('a[aria-current]', tn); if (tn.scrollWidth > tn.clientWidth) tn.scrollLeft = cur.offsetLeft - tn.offsetLeft - 8;
+    const links = $$('.sub-toc button', el);
+    links.forEach(b => b.onclick = () => { const a = $('.nfilter button', M); if (a.getAttribute('aria-pressed') !== 'true') a.click(); document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth' }); });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(b => b.toggleAttribute('data-on', b.dataset.go === e.target.id)); }), { rootMargin: '-10% 0px -75% 0px' });
+      $$('.nsec', M).forEach(s => io.observe(s));
+    }
   }
-  const lf = $('#lf');
-  lf.onchange = () => $$('#lmain .slide').forEach(a => { a.hidden = lf.checked && !$('.eqs', a); });
   let tm; $('#ls').oninput = e => { clearTimeout(tm); tm = setTimeout(() => {
     const v = e.target.value.trim(); setHash(v ? 'lectures/search/' + encodeURIComponent(v) : 'lectures/' + (l ? l.n : LECT[0].n));
     vLectures(el, v ? ['search', v] : [String(l ? l.n : LECT[0].n)]); const i = $('#ls'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 350); };
