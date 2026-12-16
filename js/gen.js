@@ -903,7 +903,8 @@ ${row('B', B)}
   function make(id, seed) {
     const g = G[id];
     const R = rng(seed);
-    const out = g.make(R);
+    const out = g.make(R), fix = s => typeof s === 'string' ? s.replace(/--(?=\d)/g, '+') : s;
+    out.steps = out.steps.map(fix); out.answer = fix(out.answer);
     return {id, seed, title: g.title, lecture: g.lecture, method: g.method, ...out};
   }
   const API = {list, make, rng, util: {poly, mat, k, f, round, hurwitzMatrix, minors, rank, dijkstra}};

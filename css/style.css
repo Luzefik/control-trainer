@@ -242,7 +242,7 @@ a.sl:hover{color:var(--blue);text-decoration:underline}
 .co-warn{border-left-color:var(--red)}
 .flow{margin:14px 0 18px;line-height:1.6}
 .flow i{font-style:normal;color:var(--mute);margin:0 8px}
-.notes .katex.kw{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:2px 0}
+.katex.kw{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:2px 0}
 .lprac{border-top:1px solid var(--line);padding-top:20px;margin-bottom:22px}
 .lprac h3{margin-bottom:10px}.lprac .btn{line-height:1.3}
 #slidesbox{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:22px}
@@ -259,3 +259,9 @@ a.sl:hover{color:var(--blue);text-decoration:underline}
 
 .qa details{border:1px solid var(--line);border-radius:10px;background:var(--paper);margin:8px 0;padding:0 14px}
 .qa summary{cursor:pointer;padding:11px 0;font-weight:600}.qa details>div{padding:0 0 12px}
+
+.wex{border-top:1px solid var(--line);padding-top:16px;margin-bottom:26px;scroll-margin-top:14px}
+.wex h4{font:600 17px/1.35 "IBM Plex Sans",sans-serif;margin:0 0 8px}
+.wex .keybody li{margin-bottom:12px}.wex .keybody li>p:first-of-type{margin-top:3px}
+.wex .acts{margin-top:10px}
+.sheet .tag,.sheet .btn{white-space:normal;line-height:1.3}

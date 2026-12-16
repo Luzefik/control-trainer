@@ -229,17 +229,28 @@ function vTheory(el, args) {
 }
 
 // ---------- МЕТОДИ ----------
+const exHTML = (x, i, n) => `<section class="wex" ${i ? '' : 'id="mex"'}><h4>Приклад${n > 1 ? ' ' + (i + 1) : ''}. ${inl(x.t)}</h4>
+  <div class="md">${md(x.q)}</div>
+  <details class="key"><summary>Розв'язок крок за кроком</summary><div class="keybody md"><ol>${x.s.map(([h, t]) => `<li><b>${inl(h)}.</b>${md(t)}</li>`).join('')}</ol>
+  <p><b>Відповідь.</b> ${inl(x.a)}</p><p><b>Перевірка.</b> ${inl(x.c)}</p></div></details>
+  ${x.g && GBY[x.g] ? `<div class="acts"><a class="btn" href="#tasks/${x.g}/${rint(1, 9999)}">Розв'язати схожу з іншими числами →</a></div>` : ''}</section>`;
+const inl = s => md(s).replace(/^<p>|<\/p>$/g, '');
 function vMethods(el, args) {
-  const m = MBY[args[0]] || METHODS[0];
+  const m = MBY[args[0]] || METHODS[0], ex = (window.METHOD_EX || {})[m.id] || [];
   el.innerHTML = `<h2>Методи обчислень і принципи</h2>
   <p class="lead">Як розв'язувати кожен тип задачі вручну: формули, кроки, приклади, типові помилки.</p>
   <div class="two"><nav class="toc">${METHODS.map(x => `<a href="#methods/${x.id}"${x === m ? ' style="background:var(--soft);font-weight:600"' : ''}>${esc(x.title)}</a>`).join('')}</nav>
   <article class="sheet"><div class="qhead"><h3>${esc(m.title)}</h3><span class="w">${m.lec.map(n => 'Л' + n).join(', ')}</span></div>
     <div class="tags">${m.lec.map(n => `<a class="tag me" href="#lectures/${n}">${esc(lname(n))}</a>`).join('')}</div>
+    ${ex.length ? `<div class="acts"><button type="button" class="ghost" id="goex">До ${ex.length > 1 ? 'прикладів' : 'прикладу'} ↓</button></div>` : ''}
     <div class="md">${md(m.body)}</div>
+    ${ex.length ? `<div class="part"><h3>${ex.length > 1 ? 'Приклади' : 'Приклад'} з розв'язком</h3></div><p class="lead">Спершу спробуйте розв'язати на папері, потім відкрийте розв'язок і звірте кожен крок.</p>${ex.map((x, i) => exHTML(x, i, ex.length)).join('')}` : ''}
     ${m.gens.length ? `<div class="part"><h3>Потренуватися</h3></div><div class="acts">${m.gens.filter(g => GBY[g]).map(g => `<a class="btn" href="#tasks/${g}/${rint(1, 9999)}">${esc(GBY[g].title)} →</a>`).join('')}</div>` : ''}
     <div class="acts" style="margin-top:10px">${m.lec.map(n => `<a class="btn" href="#tests/${n}/all">Тести лекції ${n} →</a>`).join('')}</div>
   </article></div>`;
+  const fit = () => $$('article .katex', el).forEach(k => { if (!k.closest('.katex-display,.scroll') && k.getBoundingClientRect().width > k.parentElement.clientWidth && k.parentElement.clientWidth) k.classList.add('kw'); });
+  fit(); document.fonts && document.fonts.ready.then(fit); $$('.wex details', el).forEach(d => d.ontoggle = fit);
+  const ge = $('#goex'); if (ge) ge.onclick = () => $('#mex').scrollIntoView({ behavior: 'smooth' });
   window.scrollTo(0, 0);
 }
 
