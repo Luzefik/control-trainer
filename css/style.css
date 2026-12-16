@@ -315,3 +315,9 @@ a.sl:hover{color:var(--blue);text-decoration:underline}
 .rrt .hi{stroke:var(--blue);stroke-width:2.5;fill:var(--paper)}
 .rrt .rn{fill:var(--paper);stroke:var(--mute);stroke-width:1.6}
 .rrt .rad{fill:color-mix(in srgb,var(--blue) 9%,transparent);stroke:var(--blue);stroke-dasharray:5 4}
+/* Схеми смузерів */
+.rrt path.ax{stroke:var(--line);stroke-width:1.2}
+.rrt path.nw.alt{stroke:var(--ink)}.rrt path.nw.red{stroke:var(--red)}
+.rrt .rb{fill:none;stroke:var(--red);stroke-width:2}
+.rrt .win{fill:color-mix(in srgb,var(--blue) 10%,transparent);stroke:var(--blue);stroke-dasharray:5 4}
+.rrt .bx{fill:var(--paper);stroke:var(--mute);stroke-width:1.4}.rrt .bx.on{stroke:var(--blue);stroke-width:2.4}
