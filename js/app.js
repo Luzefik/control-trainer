@@ -286,9 +286,9 @@ function vLectures(el, args) {
   } else if (l) {
     const meth = METHODS.filter(m => m.lec.includes(l.n)), gens = GENS.filter(g => g.lecture === l.n), th = THEORY.filter(t => t.lec.includes(l.n));
     const k = LECT.indexOf(l), prev = LECT[k - 1], next = LECT[k + 1];
-    M.innerHTML = `<header class="lhero"><span class="lnum">${l.n}</span><div><h3>${esc(l.title)}</h3>
+    M.innerHTML = `<header class="lhero"><div><h3>${l.n}. ${esc(l.title)}</h3>
         <p>${secs.length} ${plural(secs.length, 'розділ', 'розділи', 'розділів')} · приблизно ${noteMinutes(l.n)} хв читання</p></div></header>
-      <div class="nfilter" role="group" aria-label="Що показувати"><button type="button" data-f="" aria-pressed="true">Увесь конспект</button>${NOTE_FILTERS.map(([f, t]) => `<button type="button" data-f="${f}" class="co-${f}" aria-pressed="false">${t}</button>`).join('')}</div>
+      <div class="nfilter" role="group" aria-label="Що показувати"><button type="button" data-f="" aria-pressed="true">Увесь конспект</button>${NOTE_FILTERS.filter(([f]) => NOTES[l.n].includes('\n:::' + f)).map(([f, t]) => `<button type="button" data-f="${f}" aria-pressed="false">${t}</button>`).join('')}</div>
       <div class="notes md">${notesHTML(l.n, FULL)}</div>
       <section class="lprac"><h3>Закріпити тему</h3><div class="acts">
         <a class="btn" href="#tests/${l.n}/all">Тести (${TESTS.filter(t => t.lec === l.n).length}) →</a>
