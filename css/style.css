@@ -285,3 +285,14 @@ a.sl:hover{color:var(--blue);text-decoration:underline}
 .hodo .cv path{stroke:var(--c);stroke-width:2.4;fill:none}.hodo marker path{fill:var(--c)}
 .hodo .pt circle{fill:var(--c)}
 .hodo figcaption{font-size:14.5px;margin-top:8px}
+
+/* Комірки LSTM і GRU */
+.rnns{display:flex;flex-wrap:wrap;gap:18px 28px;margin:14px 0 16px}
+.rnns figure{margin:0;flex:1 1 320px;max-width:520px}
+.rnns svg{display:block;width:100%;height:auto;overflow:visible}
+.rnns text{font:500 14px "IBM Plex Sans",sans-serif;fill:var(--ink)}
+.rnns .cell{fill:var(--soft);stroke:var(--line)}
+.rnns .arr{stroke:var(--ink);stroke-width:1.6}.rnns .dot{fill:var(--ink)}
+.rnns .g rect{fill:var(--blue)}.rnns .g text{fill:var(--blueInk);font-weight:600}
+.rnns .t rect,.rnns .o circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}
+.rnns figcaption{font-size:14.5px;margin-top:8px}
