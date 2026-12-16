@@ -21,6 +21,8 @@ python3 -m http.server 8765
 - `js/gen.js` — генератори задач; `verify/verify.py` — незалежна перевірка numpy/scipy (`python3 verify/verify.py 150`).
 - `js/data-tests.js`, `js/data-methods.js`, `js/data-theory.js` — контент (Markdown + KaTeX).
 - `js/data-lectures.js`, `lectures/LNN/` — згенеровано `python3 tools/build_lectures.py` (бере `.pptx` з `../lectures/pptx`) (власний рендерер формул WMF → PNG у `tools/wmf2png.py`).
+- `js/data-examples.js` — приклади до методів, перевірка: `python3 verify/examples.py`.
+- `tools/pptx2pdf.py` — лекції `.pptx` → PDF з видимими формулами (лише macOS, без PowerPoint і LibreOffice).
 - Конспекти: розмітка описана на початку `js/notes-1.js`, рендер — `js/notes.js`.
 - Нова чи оновлена лекція: покладіть `.pptx` у `../lectures/pptx/` і перезапустіть `build_lectures.py`.
 - Формули слайдів: `tools/mtef2tex.py` читає об'єкти Microsoft Equation 3.0 (MTEF v3) з `.pptx` і перетворює їх на LaTeX; картинка оригіналу (`tools/wmf2png.py`) лишається під спойлером для звірки.

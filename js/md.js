@@ -1,6 +1,7 @@
 /* Мінімальний Markdown + KaTeX.
    Підтримує: ### заголовки, абзаци, - та 1. списки, | таблиці |, **жирний**, *курсив*, `код`,
-   $…$ і $$…$$ (через katex.renderToString), рядки сирого HTML (починаються з «<»). */
+   $…$ і $$…$$ (через katex.renderToString), рядки сирого HTML (починаються з «<»),
+   «!minors 5 4 0; 1 8 2; 0 5 4» — матриця з обведеними кутовими мінорами Δ1…Δn. */
 (function () {
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -23,6 +24,18 @@
     return h.replace(/\u0000(\d+)\u0000/g, (_, i) => math[+i]);
   }
 
+  const det = M => M.length === 1 ? M[0][0] : M[0].reduce((s, x, j) => s + (j % 2 ? -1 : 1) * (x ? x * det(M.slice(1).map(r => r.filter((_, c) => c !== j))) : 0), 0);
+  function minors(src) {
+    const M = src.split(';').map(r => r.trim().split(/\s+/).map(Number)), n = M.length;
+    const show = x => String(Math.round(x * 1000) / 1000).replace('.', ',').replace('-', '−');
+    return '<div class="minors">' + M.map((_, q) => {
+      const k = q + 1, d = show(det(M.slice(0, k).map(r => r.slice(0, k))));
+      return `<figure><div class="mx" role="img" aria-label="Мінор ${k}: лівий верхній блок ${k}×${k}, дорівнює ${d}"><span class="fr" style="grid-area:1/1/${k + 1}/${k + 1}"></span>` +
+        M.map((r, i) => r.map((x, j) => `<span class="${i < k && j < k ? 'in' : ''}" style="grid-area:${i + 1}/${j + 1}">${show(x)}</span>`).join('')).join('') +
+        `</div><figcaption>${tex(`\\Delta_{${k}}=${d.replace(',', '{,}').replace('−', '-')}`, false)}</figcaption></figure>`;
+    }).join('') + '</div>';
+  }
+
   function md(src) {
     if (src == null) return '';
     src = String(src);
@@ -41,6 +54,7 @@
       if (!l.trim()) { i++; continue; }
       let m;
       if ((m = l.match(/^\u0001(\d+)\u0001$/))) { out.push(math[+m[1]]); i++; continue; }
+      if ((m = l.match(/^!minors\s+(.+)$/))) { out.push(minors(m[1])); i++; continue; }
       if (/^\s*</.test(l)) { // сирий HTML
         out.push(l.replace(/\u0000(\d+)\u0000/g, (_, k) => math[+k])); i++; continue;
       }
@@ -74,7 +88,7 @@
       }
       // абзац: збираємо рядки до порожнього / блоку
       const para = [];
-      while (i < lines.length && lines[i].trim() && !/^\u0001\d+\u0001$/.test(lines[i]) && !/^\s*</.test(lines[i]) &&
+      while (i < lines.length && lines[i].trim() && !/^\u0001\d+\u0001$/.test(lines[i]) && !/^(\s*<|!minors )/.test(lines[i]) &&
              !/^#{2,5}\s/.test(lines[i]) && !isTable(lines[i]) && !(para.length && /^\s*([-*•]|\d+[.)])\s+/.test(lines[i]))) {
         para.push(lines[i++]);
       }

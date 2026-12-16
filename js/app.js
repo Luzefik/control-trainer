@@ -448,6 +448,18 @@ function vMistakes(el) {
 
 const VIEWS = { home: vHome, tests: vTests, tasks: vTasks, theory: vTheory, methods: vMethods, lectures: vLectures, exam: vExam, mistakes: vMistakes };
 function init() { stats(); go(); }
+// Копіювання: KaTeX містить формулу двічі (MathML і HTML), тому в буфер кладемо її LaTeX-запис
+document.addEventListener('copy', e => {
+  const sel = getSelection(); if (!sel.rangeCount || sel.isCollapsed) return;
+  const r = sel.getRangeAt(0), up = n => (n.nodeType === 1 ? n : n.parentElement).closest('.katex');
+  const a = up(r.startContainer), b = up(r.endContainer);
+  if (a) r.setStartBefore(a); if (b) r.setEndAfter(b);
+  const box = document.createElement('div'); box.append(r.cloneContents());
+  const ks = box.querySelectorAll('.katex'); if (!ks.length) return;
+  ks.forEach(x => { const t = x.querySelector('annotation'), d = x.closest('.katex-display') ? '$$' : '$'; if (t) x.replaceWith(d + t.textContent.trim() + d); });
+  box.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:normal'; document.body.append(box);
+  e.clipboardData.setData('text/plain', box.innerText); box.remove(); e.preventDefault();
+});
 window.addEventListener('hashchange', go);
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

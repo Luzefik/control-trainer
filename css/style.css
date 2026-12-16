@@ -265,3 +265,11 @@ a.sl:hover{color:var(--blue);text-decoration:underline}
 .wex .keybody li{margin-bottom:12px}.wex .keybody li>p:first-of-type{margin-top:3px}
 .wex .acts{margin-top:10px}
 .sheet .tag,.sheet .btn{white-space:normal;line-height:1.3}
+
+/* Кутові мінори: та сама матриця, обведено блок k×k */
+.minors{display:flex;flex-wrap:wrap;gap:18px 30px;margin:14px 0 16px}
+.minors figure{margin:0;display:grid;gap:8px;justify-items:center}
+.mx{display:grid;grid-auto-rows:32px;grid-auto-columns:34px;padding:3px 5px;border-inline:2px solid var(--ink);border-radius:4px;font-variant-numeric:tabular-nums}
+.mx>span{display:grid;place-items:center;color:var(--mute)}
+.mx>.in{color:var(--ink);font-weight:600;z-index:1}
+.mx>.fr{border:2px solid var(--blue);border-radius:5px;background:color-mix(in srgb,var(--blue) 16%,transparent)}

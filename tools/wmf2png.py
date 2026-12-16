@@ -14,6 +14,9 @@ SYMBOL.update({'\xb6': '∂', '\xa3': '≤', '\xb3': '≥', '\xb9': '≠', '\xbb
                '\xe1': '⟨', '\xf1': '⟩', '\xbe': '—', '\xb5': '∝', '\xba': '≡', '\xc4': '⊗', '\xbd': '|', '\xaf': '↓', '\xad': '↑',
                '\xc2': 'ℝ', '\xd9': '∧', '\xda': '∨', '\xc7': '∩', '\xc8': '∪', '\xcc': '⊂', '\xc9': '⊃', '\xcf': '∉',
                '\xd0': '∠', '\xdc': '⇐', '\xc3': '℘', '\xd8': '¬'})
+SYMBOL.update({'"': '∀', '$': '∃', "'": '∋', '@': '≅', '^': '⊥', '~': '∼', '\xd5': '∏', '\xb7': '•', '\xb8': '÷', '\xd3': '©',
+               'A': 'Α', 'B': 'Β', 'C': 'Χ', 'E': 'Ε', 'H': 'Η', 'I': 'Ι', 'K': 'Κ', 'M': 'Μ', 'N': 'Ν', 'O': 'Ο', 'R': 'Ρ', 'T': 'Τ', 'Z': 'Ζ', 'V': 'ς'})
+MT_EXTRA = {'&': '\u02d9', 'o': '∘', 'U': '⋃', 'I': '⋂', 'K': '…', 'L': '⋯', 'M': '⋮', 'O': '⋱', 'l': 'ℓ', 'h': 'ℏ', 'm': '∓', '\x9a': ''}
 FONTS = {
     (False, False): '/System/Library/Fonts/Supplemental/Times New Roman.ttf',
     (True, False): '/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf',
@@ -22,6 +25,7 @@ FONTS = {
 }
 SYMF = '/System/Library/Fonts/Supplemental/STIXTwoMath.otf'
 import os
+SYM_MAC = '/System/Library/Fonts/Symbol.ttf'  # ті самі метрики, що у Windows Symbol
 if not os.path.exists(SYMF):
     SYMF = '/System/Library/Fonts/Supplemental/Arial Unicode.ttf'
 
@@ -67,7 +71,7 @@ def render(path, out, scale=3.0):
             h, w, esc, ori, wt = struct.unpack_from('<hhhhh', p, 0)
             it, ul, so, cs = p[10], p[11], p[12], p[13]
             face = p[18:50].split(b'\0')[0].decode('latin1')
-            add(('font', abs(h), it, wt >= 600, cs, face))
+            add(('font', abs(h), it, wt >= 600, cs, face, abs(w)))
         elif fn in (0x02FA, 0x02FC, 0x06FF, 0x01F9, 0x0142, 0x00F7):
             if fn == 0x02FA:
                 style, wx = struct.unpack_from('<Hh', p, 0)
@@ -114,20 +118,34 @@ def render(path, out, scale=3.0):
                 o2 = 8 + (8 if opt & 6 else 0)
                 s = p[o2:o2 + n]
             if not font: continue
-            _, fh, it, bold, cs, face = font
-            txt = s.decode('cp1251' if cs == 204 else 'latin1', 'replace')
+            _, fh, it, bold, cs, face, fw = font
+            txt = s.decode({204: 'cp1251', 161: 'cp1253'}.get(cs, 'latin1' if cs == 2 else 'cp1252'), 'replace')
             sym = cs == 2 or 'Symbol' in face or 'MT Extra' in face
             if sym:
-                txt = ''.join(SYMBOL.get(c, c) for c in txt)
-                if 'MT Extra' in face:
-                    txt = txt.replace('\x9a', '').replace('&', '\u02d9')
+                txt = ''.join((MT_EXTRA if 'MT Extra' in face else SYMBOL).get(c, c) for c in txt)
             px = max(6, int(fh * k))
+            if 'MT Extra' in face and txt and set(txt) <= set('1234'):  # шматки горизонтальної фігурної дужки
+                t = max(2, px // 18); u = px * 0.46; y0 = Y(y) - px * 0.28; r = px * 0.16
+                for j, c in enumerate(txt):
+                    a0 = X(x) + j * u; a1 = a0 + u * 1.7; m = (a0 + a1) / 2
+                    if c in '4': dr.line([a0, y0, a1, y0], fill='black', width=t)
+                    if c == '1': dr.line([a0 + t, y0 - r, a0 + r, y0, a1, y0], fill='black', width=t, joint='curve')
+                    if c == '3': dr.line([a0, y0, a1 - r, y0, a1 - t, y0 - r], fill='black', width=t, joint='curve')
+                    if c == '2': dr.line([a0, y0, m - r / 2, y0, m, y0 + r, m + r / 2, y0, a1, y0], fill='black', width=t, joint='curve')
+                continue
             try:
-                f = ImageFont.truetype(SYMF if sym else FONTS[(bool(it), bool(bold))], px)
+                mac = 'Symbol' in face and os.path.exists(SYM_MAC) and 'ℝ' not in txt
+                if mac: txt = txt.translate({0xb7: 0x22c5, 0x27e8: 0x2329, 0x27e9: 0x232a, 0x2014: 0x23af})
+                f = ImageFont.truetype(SYM_MAC if mac else SYMF if sym else FONTS[(bool(it), bool(bold))], px)
             except Exception:
                 f = ImageFont.load_default()
             anchor = 'ls' if (align & 24) == 24 else 'la'
             dy = int(px * 0.12) if txt == '\u02d9' else 0  # крапку похідної трохи вище, щоб не ховалась у високих літерах (ϑ)
+            if sym and fw:  # розтягнуті дужки: висота й ширина задані окремо
+                b = f.getbbox(txt, anchor=anchor); g = Image.new('L', (max(1, b[2] - b[0]), max(1, b[3] - b[1])), 0)
+                ImageDraw.Draw(g).text((-b[0], -b[1]), txt, font=f, fill=255, anchor=anchor)
+                sx = fw / (0.6 * fh); g = g.resize((max(1, round(g.width * sx)), g.height), Image.LANCZOS)
+                img.paste('black', (round(X(x) + b[0] * sx), round(Y(y) + b[1])), g); continue
             dr.text((X(x), Y(y) - dy), txt, font=f, fill='black', anchor=anchor)
     img.save(out)
 
