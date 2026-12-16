@@ -3,7 +3,8 @@
    $…$ і $$…$$ (через katex.renderToString), рядки сирого HTML (починаються з «<»),
    «!minors 5 4 0; 1 8 2; 0 5 4» — матриця з обведеними кутовими мінорами Δ1…Δn,
    «!hodograph 1 2 3 1; 1 1 1 5» — годографи Михайлова (коефіцієнти від найвищого степеня),
-   «!fig rrt» — готова схема з js/figs.js. */
+   «!fig rrt» — готова схема з js/figs.js,
+   «!astar» — покрокова анімація A* (js/astar-demo.js). */
 (function () {
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -109,6 +110,7 @@
       if ((m = l.match(/^\u0001(\d+)\u0001$/))) { out.push(math[+m[1]]); i++; continue; }
       if ((m = l.match(/^!minors\s+(.+)$/))) { out.push(minors(m[1])); i++; continue; }
       if ((m = l.match(/^!fig\s+(\w+)\s*$/))) { out.push((window.FIGS || {})[m[1]] || ''); i++; continue; }
+      if (/^!astar\s*$/.test(l)) { out.push('<astar-demo></astar-demo>'); i++; continue; }
       if ((m = l.match(/^!hodograph\s+(.+)$/))) { out.push('<div class="hodos">' + m[1].split(';').map(hodograph).join('') + '</div>'); i++; continue; }
       if (/^\s*</.test(l)) { // сирий HTML
         out.push(l.replace(/\u0000(\d+)\u0000/g, (_, k) => math[+k])); i++; continue;
@@ -143,7 +145,7 @@
       }
       // абзац: збираємо рядки до порожнього / блоку
       const para = [];
-      while (i < lines.length && lines[i].trim() && !/^\u0001\d+\u0001$/.test(lines[i]) && !/^(\s*<|!minors |!hodograph |!fig )/.test(lines[i]) &&
+      while (i < lines.length && lines[i].trim() && !/^\u0001\d+\u0001$/.test(lines[i]) && !/^(\s*<|!minors |!hodograph |!fig |!astar)/.test(lines[i]) &&
              !/^#{2,5}\s/.test(lines[i]) && !isTable(lines[i]) && !(para.length && /^\s*([-*•]|\d+[.)])\s+/.test(lines[i]))) {
         para.push(lines[i++]);
       }
