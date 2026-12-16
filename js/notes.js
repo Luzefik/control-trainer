@@ -17,9 +17,8 @@
     if (l.startsWith('>> ')) return `<div class="flow">${l.slice(3).split(' > ').map(x => `<span>${lite(x)}</span>`).join('<i aria-hidden="true">→</i>')}</div>`;
     return l;
   }).join('\n');
-  const quick = n => { const q = (window.NOTE_QUICK || {})[n]; return q ? `<div class="quick"><div class="qh">Якщо є лише 20 хвилин</div>${md(q.map((x, i) => `${i + 1}. ${x}`).join('\n'))}</div>` : ''; };
   const check = n => { const q = (window.NOTE_CHECK || {})[n]; return q ? `<section class="nsec qa"><h3>Перевір себе</h3>${md(q.map(([a, b]) => `<details><summary>${lite(a)}</summary><div>${lite(b)}</div></details>`).join('\n'))}</section>` : ''; };
-  window.notesHTML = (n, full) => quick(n) + noteSections(n).map((s, i) => {
+  window.notesHTML = (n, full) => noteSections(n).map((s, i) => {
     const sum = /^Підсумок/.test(s.plain);
     return (sum ? check(n) : '') + `<section class="nsec${sum ? ' last' : ''}" id="n${i + 1}" style="--c:var(--n${i % 6 + 1})">` + md('## ' + s.title + '\n' + pre(s.body))
       .replace(/<h3>/, `<h3><span class="nn">${i + 1}</span>`)

@@ -264,7 +264,5 @@ a.sl:hover{color:var(--blue)}
 
 .notes p{line-height:1.7}
 
-.quick{border:1px solid var(--line);border-left:5px solid var(--k-warn);border-radius:10px;background:var(--paper);padding:14px 18px 6px;margin:0 0 22px}
-.quick .qh{font-weight:700;margin-bottom:4px}.quick li{margin:7px 0}
 .qa details{border:1px solid var(--line);border-radius:10px;background:var(--paper);margin:8px 0;padding:0 14px}
 .qa summary{cursor:pointer;padding:11px 0;font-weight:600}.qa details>div{padding:0 0 12px}
