@@ -296,3 +296,22 @@ a.sl:hover{color:var(--blue);text-decoration:underline}
 .rnns .g rect{fill:var(--blue)}.rnns .g text{fill:var(--blueInk);font-weight:600}
 .rnns .t rect,.rnns .o circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}
 .rnns figcaption{font-size:14.5px;margin-top:8px}
+
+/* Схеми RRT, RRT*, RRT-Connect */
+.rrt{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 22px;margin:14px 0 18px}
+.rrt figure{margin:0}
+.rrt svg{display:block;width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.rrt figcaption{font-size:14.5px;line-height:1.45;margin-top:8px}
+.rrt path{fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linejoin:round}
+.rrt circle{fill:var(--ink)}
+.rrt .ob{fill:var(--line);stroke:none}
+.rrt text{font:500 11.5px "IBM Plex Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round}
+.rrt .sm{font-size:10.5px;fill:var(--mute)}
+.rrt path.g{stroke-dasharray:none;opacity:.6}.rrt path.thin{stroke-width:.9}
+.rrt path.ds{stroke-dasharray:4 4;stroke-width:1.3}
+.rrt path.nw,.rrt path.pt{stroke:var(--blue);stroke-width:3}
+.rrt path.bl{stroke:var(--red);stroke-dasharray:5 4}.rrt path.bad{stroke:var(--red);stroke-width:2.6}
+.rrt .nwd,.rrt .st{fill:var(--blue)}.rrt .go{fill:var(--red)}
+.rrt .hi{stroke:var(--blue);stroke-width:2.5;fill:var(--paper)}
+.rrt .rn{fill:var(--paper);stroke:var(--mute);stroke-width:1.6}
+.rrt .rad{fill:color-mix(in srgb,var(--blue) 9%,transparent);stroke:var(--blue);stroke-dasharray:5 4}
