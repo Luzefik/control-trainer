@@ -209,7 +209,7 @@ nav.tabs a{flex:none}
 
 /* ---- Конспекти тем ---- */
 :root{--n1:light-dark(#0f766e,#4fd1c5);--n2:light-dark(#2563eb,#7fb0ff);--n3:light-dark(#7c3aed,#b79bff);--n4:light-dark(#be185d,#ff8fc0);--n5:light-dark(#b45309,#f5b642);--n6:light-dark(#15803d,#5ed69a);
---k-def:light-dark(#2563eb,#7fb0ff);--k-key:light-dark(#0f766e,#4fd1c5);--k-math:light-dark(#7c3aed,#b79bff);--k-warn:light-dark(#c81e1e,#ff8a80);--k-nuance:light-dark(#a15c00,#f5b642);--k-ex:light-dark(#15803d,#5ed69a);--k-exam:light-dark(#be185d,#ff8fc0);--k-sum:light-dark(#0b4f4a,#8be0d6)}
+--k-def:light-dark(#2563eb,#7fb0ff);--k-key:light-dark(#0f766e,#4fd1c5);--k-math:light-dark(#7c3aed,#b79bff);--k-warn:light-dark(#c81e1e,#ff8a80);--k-nuance:light-dark(#a15c00,#f5b642);--k-ex:light-dark(#15803d,#5ed69a);--k-exam:light-dark(#be185d,#ff8fc0);--k-sum:light-dark(#0b4f4a,#8be0d6);--k-add:light-dark(#51606e,#a9b8c6)}
 .lec .toc{max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}
 .lec .toc a{line-height:1.35}
 .lec .toc a b{display:inline-block;min-width:1.5em;color:var(--blue);font-variant-numeric:tabular-nums}
@@ -238,13 +238,13 @@ nav.tabs a{flex:none}
 .notes mark.hl{background:color-mix(in srgb,light-dark(#ffd84d,#e0a800) 45%,transparent);padding:1px 4px;border-radius:4px;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .sl{display:inline-block;font:500 12px/1.3 "JetBrains Mono",monospace;letter-spacing:0;color:var(--mute);background:var(--soft);padding:2px 7px;border-radius:10px;text-decoration:none;white-space:nowrap;vertical-align:middle}
 a.sl:hover{color:var(--blue)}
-.co-def{--k:var(--k-def)}.co-key{--k:var(--k-key)}.co-math{--k:var(--k-math)}.co-warn{--k:var(--k-warn)}.co-nuance{--k:var(--k-nuance)}.co-ex{--k:var(--k-ex)}.co-exam{--k:var(--k-exam)}.co-sum{--k:var(--k-sum)}
+.co-def{--k:var(--k-def)}.co-key{--k:var(--k-key)}.co-math{--k:var(--k-math)}.co-warn{--k:var(--k-warn)}.co-nuance{--k:var(--k-nuance)}.co-ex{--k:var(--k-ex)}.co-exam{--k:var(--k-exam)}.co-sum{--k:var(--k-sum)}.co-add{--k:var(--k-add)}
 .co{background:color-mix(in srgb,var(--k) 8%,var(--paper));border:1px solid color-mix(in srgb,var(--k) 28%,var(--line));border-radius:12px;padding:14px 18px 8px;margin:16px 0}
 .coh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-weight:600;margin-bottom:8px;line-height:1.35}
 .cot{background:var(--k);color:var(--blueInk);font-size:12.5px;line-height:1.3;padding:3px 10px;border-radius:20px}
 .cob table{background:var(--paper)}
 .cob thead th{background:color-mix(in srgb,var(--k) 14%,var(--paper));border-bottom-color:var(--k)}
-.co.co-nuance{border-style:dashed}
+.co.co-nuance{border-style:dashed}.co.co-add{border-style:dotted;border-width:2px}
 .co.co-sum{background:color-mix(in srgb,var(--k) 14%,var(--paper));border-width:2px}
 .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 18px;font-size:15px;line-height:1.35}
 .flow span:not(.katex,.katex *){background:color-mix(in srgb,var(--c) 12%,var(--paper));border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:9px;padding:7px 12px;font-weight:500}
